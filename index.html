@@ -1,0 +1,746 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Yadnik Thalkar - Personal Portfolio</title>
+    <!-- Tailwind CSS for styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- THREE.js for 3D Banner Animation -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <!-- Google Fonts: Inter & Source Code Pro -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Source+Code+Pro:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+        /* --- THEME COLORS & GENERAL STYLES --- */
+        :root {
+            --bg-primary: #f8fafc;
+            --bg-secondary: #ffffff;
+            --bg-secondary-translucent: rgba(255, 255, 255, 0.5);
+            --bg-tertiary: #f3f4f6;
+            --text-primary: #1f2937;
+            --text-secondary: #4b5563;
+            --text-accent: #4f46e5;
+            --border-color: #e5e7eb;
+            --shadow-color: rgba(0, 0, 0, 0.15);
+            --svg-stroke: #d1d5db;
+            --header-bg: rgba(255, 255, 255, 0.8);
+            --footer-bg: #111827;
+            --footer-text: #ffffff;
+            --footer-link: #9ca3af;
+            --footer-border: #374151;
+            --prompt-color: #16a34a; /* Added for terminal prompt */
+        }
+
+        html.dark {
+            --bg-primary: #0a0a0a; /* Deeper, near-black background */
+            --bg-secondary: #1a1a1a; /* Dark charcoal for cards */
+            --bg-secondary-translucent: rgba(26, 26, 26, 0.5);
+            --bg-tertiary: #2c2c2c;
+            --text-primary: #e5e5e5;
+            --text-secondary: #a3a3a3;
+            --text-accent: #93c5fd;
+            --border-color: #2c2c2c;
+            --shadow-color: rgba(0, 0, 0, 0.6);
+            --svg-stroke: #404040;
+            --header-bg: rgba(10, 10, 10, 0.8);
+            --footer-bg: #000000;
+            --footer-text: #e5e5e5;
+            --footer-link: #737373;
+            --footer-border: #2c2c2c;
+            --prompt-color: #22c55e; /* Added for terminal prompt */
+        }
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-primary);
+            color: var(--text-secondary);
+            overflow-x: hidden;
+            transition: background-color 0.3s ease, color 0.3s ease;
+        }
+        
+        .spider-web .web-svg { stroke: var(--svg-stroke); }
+
+        /* --- Header & Navigation --- */
+        header {
+            background-color: var(--header-bg);
+            box-shadow: 0 1px 2px 0 var(--shadow-color);
+        }
+        .nav-link {
+            color: var(--text-secondary);
+        }
+        .nav-link:hover {
+            color: var(--text-accent);
+        }
+        #mobile-menu {
+            background-color: var(--header-bg);
+        }
+        #theme-toggle-btn .sun-icon,
+        html.dark #theme-toggle-btn .moon-icon {
+            display: block;
+        }
+        #theme-toggle-btn .moon-icon,
+        html.dark #theme-toggle-btn .sun-icon {
+            display: none;
+        }
+
+        /* --- Hero & Profile --- */
+        .profile-card {
+             background-color: var(--bg-secondary);
+             box-shadow: 0 10px 15px -3px var(--shadow-color), 0 4px 6px -2px var(--shadow-color);
+        }
+        .profile-card h1 { color: var(--text-primary); }
+        .profile-pic { border-color: var(--bg-secondary); }
+
+        /* --- Buttons --- */
+        .btn-primary { background-color: var(--text-accent); }
+        .btn-primary:hover { background-color: #4338ca; }
+        html.dark .btn-primary:hover { background-color: #6d28d9; }
+        .btn-secondary {
+            background-color: var(--bg-secondary);
+            color: var(--text-secondary);
+            border: 1px solid var(--border-color);
+        }
+        .btn-secondary:hover { background-color: #f9fafb; }
+        html.dark .btn-secondary:hover { background-color: #374151; }
+
+        /* --- Sections (About, Skills, Projects, Music) --- */
+        section h2 { color: var(--text-primary); }
+        .section-bg {
+            background-color: var(--bg-secondary-translucent);
+        }
+
+        .terminal-window {
+            background-color: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            box-shadow: 0 25px 50px -12px var(--shadow-color);
+        }
+        .terminal-header { background-color: var(--bg-tertiary); }
+        .terminal-body { color: var(--text-primary); }
+        .terminal-cursor { background-color: var(--text-primary); }
+        @keyframes blink { from, to { background-color: transparent; } 50% { background-color: var(--text-primary); } }
+        .prompt-user { color: var(--prompt-color); }
+        .prompt-command { color: var(--text-primary); }
+        
+        .skill-card {
+            background-color: var(--bg-secondary);
+            box-shadow: 0 4px 6px -1px var(--shadow-color), 0 2px 4px -1px var(--shadow-color);
+        }
+        .skill-card p { color: var(--text-secondary); }
+
+        .project-card {
+             background-color: var(--bg-secondary);
+             box-shadow: 0 4px 6px -1px var(--shadow-color), 0 2px 4px -1px var(--shadow-color);
+        }
+        .project-card h3 { color: var(--text-primary); }
+        .project-card a { color: var(--text-accent); }
+        
+        /* --- Vinyl Album --- */
+        .album .cover {
+            box-shadow: 0 8px 16px var(--shadow-color);
+        }
+        .album .vinyl {
+            box-shadow: 0 0 15px var(--shadow-color);
+        }
+        
+        /* --- Footer --- */
+        footer {
+            background-color: var(--footer-bg);
+            color: var(--footer-text);
+        }
+        footer .email { color: var(--text-accent); }
+        footer .social-link { color: var(--footer-link); }
+        footer .social-link:hover { color: var(--footer-text); }
+        footer .footer-divider { border-color: var(--footer-border); }
+
+        /* --- Animations (Unchanged) --- */
+        .spider-web { position: fixed; width: 200px; height: 200px; pointer-events: none; z-index: 40; opacity: 0.5; }
+        .top-left { top: -40px; left: -40px; } .top-right { top: -40px; right: -40px; transform: rotate(90deg); }
+        .bottom-left { bottom: -40px; left: -40px; transform: rotate(-90deg); } .bottom-right { bottom: -40px; right: -40px; transform: rotate(180deg); }
+        @media (max-width: 768px) { .spider-web { display: none; } }
+        #three-banner { display: block; position: absolute; top: 0; left: 0; width: 100%; height: 100%; }
+        .glitch-wrapper { position: absolute; width: 100%; height: 100%; top: 0; left: 0; display: flex; align-items: center; justify-content: center; z-index: 10; pointer-events: none; }
+        .glitch-wrapper:after { content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.2), rgba(0, 0, 0, 0.1) 1px, transparent 2px, transparent 4px); pointer-events: none; opacity: 0.3; }
+        .glitch { position: relative; color: white; font-weight: 900; letter-spacing: 0.1em; text-transform: uppercase; text-shadow: 0px 0px 5px rgba(255,255,255,0.4); animation: flow-and-skew 8s infinite linear alternate, color-distort 3s infinite alternate-reverse; filter: blur(0.2px) hue-rotate(0deg); z-index: 15; pointer-events: all; }
+        .glitch:before, .glitch:after { content: attr(data-text); position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: transparent; overflow: hidden; filter: hue-rotate(0deg); animation: glitch-anim-1 0.2s infinite linear alternate-reverse, hue-shift 0.5s steps(1) infinite; }
+        .glitch:before { left: 3px; text-shadow: -2px 0 #c77dff; }
+        .glitch:after { left: -3px; text-shadow: -2px 0 #7b2cbf; }
+        @keyframes hue-shift { 0% { filter: hue-rotate(0deg); } 50% { filter: hue-rotate(15deg); } 100% { filter: hue-rotate(0deg); } }
+        @keyframes glitch-anim-1 { 0% { clip-path: inset(5% 0 85% 0); } 25% { clip-path: inset(20% 0 60% 0); } 50% { clip-path: inset(40% 0 40% 0); } 75% { clip-path: inset(65% 0 20% 0); } 100% { clip-path: inset(80% 0 5% 0); } }
+        @keyframes glitch-anim-2 { 0% { clip-path: inset(10% 0 80% 0); } 25% { clip-path: inset(30% 0 50% 0); } 50% { clip-path: inset(50% 0 30% 0); } 75% { clip-path: inset(70% 0 10% 0); } 100% { clip-path: inset(90% 0 0% 0); } }
+        @keyframes flow-and-skew { from { transform: translateX(-15%) skewX(-10deg); } to { transform: translateX(15%) skewX(10deg); } }
+        @media (max-width: 768px) { @keyframes flow-and-skew { from { transform: translateX(-8%) skewX(-8deg); } to { transform: translateX(8%) skewX(8deg); } } }
+        .f1-car-element { animation: car-forward 6s infinite linear; transform-origin: center bottom; position: absolute; height: auto; width: 80px; z-index: 16; bottom: -18px; left: 0; }
+        @keyframes car-forward { 0% { transform: translateX(-150%); opacity: 0; } 1% { opacity: 1; } 99% { transform: translateX(300vw); opacity: 1; } 100% { opacity: 0; transform: translateX(300vw); } }
+        @media (min-width: 768px) { .f1-car-element { width: 120px; } }
+        .music-container { display: flex; justify-content: center; align-items: center; flex-wrap: wrap; gap: 6rem; margin-top: 3rem; }
+        .album { --album-size: 220px; --vinyl-size: 200px; --border-radius: 0; --cover-translate: -10px; --cover-rotate: -2deg; --vinyl-translate: 50%; --vinyl-rotate: 360deg; position: relative; width: var(--album-size); height: var(--album-size); }
+        .album .cover { position: relative; width: 100%; height: 100%; border-radius: var(--border-radius); overflow: hidden; z-index: 2; transition: transform 0.5s ease-in-out; }
+        .album .cover img { width: 100%; height: 100%; object-fit: cover; }
+        .album .vinyl { position: absolute; top: 10px; right: 0; width: var(--vinyl-size); height: var(--vinyl-size); border-radius: 50%; background: conic-gradient(from 50deg at 50% 50%, transparent 46%, rgba(255, 255, 255, 0.1) 48%, rgba(255, 255, 255, 0.15) 51%, transparent 56%), conic-gradient(from 225deg at 50% 50%, transparent 46%, rgba(255, 255, 255, 0.1) 48%, rgba(255, 255, 255, 0.15) 51%, transparent 56%), repeating-radial-gradient(circle, rgba(120, 120, 120, 0.1) 0%, rgba(192, 192, 192, 0.01) 1px, transparent 1px, transparent 4px), black; display: flex; justify-content: center; align-items: center; transform: translateX(0) rotate(270deg); transition: transform 0.5s ease-in-out; z-index: 1; }
+        .album .vinyl .vinyl-cover { width: calc(var(--vinyl-size) / 2.8); height: calc(var(--vinyl-size) / 2.8); background-size: cover; background-position: center; border-radius: 50%; box-shadow: 0 0 0 5px black; }
+        .album:hover .cover { transform: translateX(var(--cover-translate)) rotate(var(--cover-rotate)); }
+        .album:hover .vinyl { transform: translateX(var(--vinyl-translate)) rotate(var(--vinyl-rotate)); }
+    </style>
+</head>
+<body>
+
+    <!-- Spider Web Decorations -->
+    <div class="spider-web top-left"><svg class="web-svg" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M 0 0 L 100 0"></path><path d="M 0 0 L 90 43.6"></path><path d="M 0 0 L 70.7 70.7"></path><path d="M 0 0 L 43.6 90"></path><path d="M 0 0 L 0 100"></path><path d="M 9.5 95 C 18 85, 30 75, 43.6 90" fill="none"></path><path d="M 20 80 C 35 70, 50 60, 70.7 70.7" fill="none"></path><path d="M 35 60 C 50 50, 65 40, 90 43.6" fill="none"></path><path d="M 50 40 C 65 30, 80 20, 100 0" fill="none"></path></svg></div>
+    <div class="spider-web top-right"><svg class="web-svg" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M 0 0 L 100 0"></path><path d="M 0 0 L 90 43.6"></path><path d="M 0 0 L 70.7 70.7"></path><path d="M 0 0 L 43.6 90"></path><path d="M 0 0 L 0 100"></path><path d="M 9.5 95 C 18 85, 30 75, 43.6 90" fill="none"></path><path d="M 20 80 C 35 70, 50 60, 70.7 70.7" fill="none"></path><path d="M 35 60 C 50 50, 65 40, 90 43.6" fill="none"></path><path d="M 50 40 C 65 30, 80 20, 100 0" fill="none"></path></svg></div>
+    <div class="spider-web bottom-left"><svg class="web-svg" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M 0 0 L 100 0"></path><path d="M 0 0 L 90 43.6"></path><path d="M 0 0 L 70.7 70.7"></path><path d="M 0 0 L 43.6 90"></path><path d="M 0 0 L 0 100"></path><path d="M 9.5 95 C 18 85, 30 75, 43.6 90" fill="none"></path><path d="M 20 80 C 35 70, 50 60, 70.7 70.7" fill="none"></path><path d="M 35 60 C 50 50, 65 40, 90 43.6" fill="none"></path><path d="M 50 40 C 65 30, 80 20, 100 0" fill="none"></path></svg></div>
+    <div class="spider-web bottom-right"><svg class="web-svg" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M 0 0 L 100 0"></path><path d="M 0 0 L 90 43.6"></path><path d="M 0 0 L 70.7 70.7"></path><path d="M 0 0 L 43.6 90"></path><path d="M 0 0 L 0 100"></path><path d="M 9.5 95 C 18 85, 30 75, 43.6 90" fill="none"></path><path d="M 20 80 C 35 70, 50 60, 70.7 70.7" fill="none"></path><path d="M 35 60 C 50 50, 65 40, 90 43.6" fill="none"></path><path d="M 50 40 C 65 30, 80 20, 100 0" fill="none"></path></svg></div>
+
+    <!-- Header & Navigation -->
+    <header class="backdrop-blur-md sticky top-0 z-50">
+        <nav class="container mx-auto px-6 py-4 flex justify-between items-center">
+            <a href="#" class="text-2xl font-bold nav-link">Yadnik Thalkar</a>
+            <div class="hidden md:flex items-center space-x-6">
+                <a href="#about" class="nav-link transition duration-300">About</a>
+                <a href="#skills" class="nav-link transition duration-300">Skills</a>
+                <a href="#projects" class="nav-link transition duration-300">Projects</a>
+                <a href="#music" class="nav-link transition duration-300">Music</a>
+                <a href="#contact" class="nav-link transition duration-300">Contact</a>
+                <button id="theme-toggle-btn" class="text-gray-600 hover:text-indigo-600 transition duration-300 focus:outline-none">
+                    <svg class="sun-icon w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"></path></svg>
+                    <svg class="moon-icon w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path></svg>
+                </button>
+            </div>
+            <!-- Mobile Menu Button -->
+            <div class="md:hidden flex items-center">
+                 <button id="theme-toggle-btn-mobile" class="text-gray-600 hover:text-indigo-600 transition duration-300 focus:outline-none mr-4">
+                    <svg class="sun-icon w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"></path></svg>
+                    <svg class="moon-icon w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path></svg>
+                </button>
+                <button id="menu-btn" class="nav-link focus:outline-none">
+                     <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16m-7 6h7"></path></svg>
+                </button>
+            </div>
+        </nav>
+        <!-- Mobile Menu -->
+        <div id="mobile-menu" class="hidden md:hidden">
+            <a href="#about" class="block py-2 px-4 text-sm nav-link hover:bg-gray-200 dark:hover:bg-gray-700">About</a>
+            <a href="#skills" class="block py-2 px-4 text-sm nav-link hover:bg-gray-200 dark:hover:bg-gray-700">Skills</a>
+            <a href="#projects" class="block py-2 px-4 text-sm nav-link hover:bg-gray-200 dark:hover:bg-gray-700">Projects</a>
+            <a href="#music" class="block py-2 px-4 text-sm nav-link hover:bg-gray-200 dark:hover:bg-gray-700">Music</a>
+            <a href="#contact" class="block py-2 px-4 text-sm nav-link hover:bg-gray-200 dark:hover:bg-gray-700">Contact</a>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="container mx-auto px-6 py-12 md:py-20">
+
+        <!-- Hero Section -->
+        <section>
+            <div class="relative">
+                <!-- Banner Image -->
+                <div class="h-48 md:h-64 rounded-t-lg bg-gray-900 relative flex items-center justify-center overflow-hidden">
+                    <canvas id="three-banner"></canvas>
+                    <div class="glitch-wrapper">
+                        <img src="https://www.pngall.com/wp-content/uploads/2016/04/McLaren-F1-PNG-Pic.png" alt="McLaren F1 Car" class="f1-car-element object-contain" onerror="this.onerror=null; this.src='https://placehold.co/200x100/1f2937/ffffff?text=F1+Image+Failed'; this.classList.remove('f1-car-element'); this.classList.add('w-auto', 'h-10', 'relative', 'z-5');">
+                        <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2">
+                            <div id="glitch-text" class="glitch text-5xl md:text-7xl" data-text="Utopia">UTOPIA</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Profile Picture -->
+                <!-- THIS IS THE CORRECTED PART -->
+                <div class="absolute bottom-0 left-4 md:left-8 transform translate-y-1/2 z-20">
+                    <img src=><img src="https://i.ibb.co/RTms2frf/phototo2.avif" 
+                         class="w-32 h-32 md:w-36 md:h-36 rounded-full object-cover border-8 profile-pic shadow-lg"
+                         alt="Yadnik Thalkar Profile Photo">
+                </div>
+                <!-- END OF CORRECTION -->
+            </div>
+
+            <!-- Profile Info -->
+            <div class="profile-card rounded-b-lg pt-20 md:pt-24 pb-8 px-6 md:px-8">
+                <h1 class="text-3xl md:text-4xl font-bold leading-tight">Yadnik Thalkar</h1>
+                <p class="mt-2 text-lg">
+                    An IT undergrad and aspiring full-stack developer who loves building smart, user-focused digital experiences. I create real-world projects with AI, JavaScript, and MERN, and Nerd about games.
+                </p>
+                <div class="mt-6 flex flex-wrap gap-4">
+                    <a href="#contact" class="btn-primary text-white font-semibold py-2 px-5 rounded-lg shadow-md transition duration-300">Get in Touch</a>
+                    <a href="#projects" class="btn-secondary font-semibold py-2 px-5 rounded-lg shadow-md transition duration-300">View My Work</a>
+                </div>
+            </div>
+        </section>
+
+       <!-- About Me Section -->
+<section id="about" class="py-20 md:py-28">
+
+    <style>
+        /* 3D Terminal Container */
+        .terminal-3d {
+            background: rgba(20, 20, 30, 0.7);
+            backdrop-filter: blur(12px);
+            border-radius: 20px;
+            padding: 0;
+            overflow: hidden;
+            box-shadow:
+                0px 20px 40px rgba(0, 0, 0, 0.5),
+                inset 0 0 20px rgba(255, 255, 255, 0.05);
+            transform: perspective(900px) rotateX(6deg);
+            transition: all 0.6s ease-in-out;
+        }
+
+        /* 3D Hover Effect */
+        .terminal-3d:hover {
+            transform: perspective(900px) rotateX(0deg) scale(1.02);
+            box-shadow:
+                0px 30px 50px rgba(0, 0, 0, 0.6),
+                0 0 20px #7b61ff;
+        }
+
+        /* Terminal Header */
+        .terminal-header {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 12px 16px;
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        /* Buttons */
+        .dot {
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+            display: inline-block;
+        }
+
+        .red { background: #ff5f57; }
+        .yellow { background: #ffbd2e; }
+        .green { background: #28c840; }
+
+        /* Terminal Screen */
+        .terminal-screen {
+            padding: 25px 30px;
+            font-family: "Fira Code", monospace;
+            color: #00ffb7;
+            font-size: 1rem;
+            min-height: 220px;
+            background: rgba(10, 10, 20, 0.7);
+            box-shadow: inset 0 0 25px rgba(0, 255, 200, 0.15);
+        }
+
+        #terminal-content {
+            white-space: pre-line;
+        }
+    </style>
+
+    <h2 class="text-3xl font-bold text-center mb-8">About Me</h2>
+
+    <div class="max-w-3xl mx-auto">
+        <div class="terminal-3d">
+            <div class="terminal-header">
+                <span class="dot red"></span>
+                <span class="dot yellow"></span>
+                <span class="dot green"></span>
+            </div>
+
+            <div class="terminal-screen">
+                <div id="terminal-content">
+Hi, I'm Yadnik 👋
+I'm a MERN Stack Developer & UI Designer.
+
+⚡ I love building interactive websites.
+🔥 Good at JavaScript & React.
+🎨 Passion for modern UI/UX.
+🚀 Always learning and improving.
+
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Skills Section -->
+<section id="skills" class="py-20 md:py-28 -mx-6 px-6">
+
+<style>
+    /* Section Background */
+    #skills {
+        background: linear-gradient(145deg, #0d0d14, #141421);
+        border-radius: 30px;
+        box-shadow: 0 0 40px rgba(0, 255, 200, 0.07);
+    }
+
+    /* Skills Grid */
+    .skill-grid {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 35px;
+        margin-top: 50px;
+    }
+
+    /* Skill Card 3D UI */
+    .skill-card {
+        width: 140px;
+        height: 140px;
+        background: rgba(255, 255, 255, 0.05);
+        border-radius: 20px;
+        backdrop-filter: blur(12px);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+
+        box-shadow:
+            0 15px 25px rgba(0,0,0,0.4),
+            inset 0 0 20px rgba(255,255,255,0.05);
+
+        transition: all 0.4s ease;
+        transform-style: preserve-3d;
+        cursor: pointer;
+    }
+
+    .skill-card:hover {
+        transform: scale(1.12) rotateX(12deg) rotateY(12deg);
+        box-shadow:
+            0 20px 40px rgba(0,255,200,0.25),
+            0 0 25px rgba(0,255,220,0.4);
+        border: 1px solid rgba(0,255,200,0.3);
+    }
+
+    /* Glow on icon */
+    .skill-card img {
+        width: 55px;
+        height: 55px;
+        filter: drop-shadow(0 0 8px rgba(0,255,220,0.4));
+        transition: 0.3s ease;
+    }
+
+    .skill-card:hover img {
+        transform: translateZ(20px) scale(1.12);
+        filter: drop-shadow(0 0 12px rgba(0,255,220,0.7));
+    }
+
+    /* Text */
+    .skill-card p {
+        margin-top: 10px;
+        font-weight: 600;
+        font-size: 1rem;
+        color: #e5e5e5;
+        text-shadow: 0 0 10px rgba(0,255,220,0.3);
+    }
+
+    /* Title Glow */
+    #skills h2 {
+        text-shadow: 0 0 18px rgba(0,255,200,0.4);
+    }
+</style>
+
+<h2 class="text-3xl font-bold text-center">My Skills</h2>
+
+<div class="skill-grid max-w-4xl mx-auto">
+
+    <div class="skill-card">
+        <img src="https://www.vectorlogo.zone/logos/w3_html5/w3_html5-icon.svg">
+        <p>HTML</p>
+    </div>
+
+    <div class="skill-card">
+        <img src="https://www.vectorlogo.zone/logos/w3_css/w3_css-icon.svg">
+        <p>CSS</p>
+    </div>
+
+    <div class="skill-card">
+        <img src="https://www.vectorlogo.zone/logos/python/python-icon.svg">
+        <p>Python</p>
+    </div>
+
+    <div class="skill-card">
+        <img src="https://www.vectorlogo.zone/logos/java/java-icon.svg">
+        <p>Java</p>
+    </div>
+
+    <div class="skill-card">
+        <img src="https://www.vectorlogo.zone/logos/javascript/javascript-icon.svg">
+        <p>JavaScript</p>
+    </div>
+
+    <div class="skill-card">
+        <img src="https://www.vectorlogo.zone/logos/nodejs/nodejs-icon.svg">
+        <p>Node.js</p>
+    </div>
+
+    <div class="skill-card">
+        <img src="https://www.vectorlogo.zone/logos/expressjs/expressjs-icon.svg">
+        <p>Express.js</p>
+    </div>
+
+    <div class="skill-card">
+        <img src="https://www.vectorlogo.zone/logos/reactjs/reactjs-icon.svg">
+        <p>React</p>
+    </div>
+
+    <div class="skill-card">
+        <img src="https://www.vectorlogo.zone/logos/mongodb/mongodb-icon.svg">
+        <p>MongoDB</p>
+    </div>
+
+    <div class="skill-card">
+        <img src="https://www.vectorlogo.zone/logos/getbootstrap/getbootstrap-icon.svg">
+        <p>Bootstrap</p>
+    </div>
+
+    <div class="skill-card">
+        <img src="https://www.vectorlogo.zone/logos/mysql/mysql-icon.svg">
+        <p>MySQL</p>
+    </div>
+
+    <div class="skill-card">
+        <img src="https://www.vectorlogo.zone/logos/git-scm/git-scm-icon.svg">
+        <p>Git</p>
+    </div>
+
+</div>
+</section>
+
+
+  <!-- Projects Section -->
+<section id="projects" class="py-20 md:py-28 bg-[#0a0a0f] anime-bg">
+    <h2 class="text-3xl font-bold text-center text-white tracking-wide">My Projects</h2>
+
+    <div class="mt-12 grid grid-cols-1 md:grid-cols-2 gap-10">
+
+        <!-- Project Card 1 -->
+        <div class="project-card rounded-2xl overflow-hidden transform hover:-translate-y-3 
+        transition-all duration-300 bg-[#11111a]/70 backdrop-blur-xl border border-purple-500/20 
+        hover:border-purple-400/60 hover:shadow-[0_0_25px_5px_rgba(168,85,247,0.4)]">
+            
+            <img src="https://placehold.co/600x400/8B5CF6/FFFFFF?text=Project+1" 
+            class="w-full h-48 object-cover anime-img" />
+
+            <div class="p-6 text-white flex flex-col">
+                <h3 class="text-xl font-semibold mb-2 text-purple-300">Task Manager App</h3>
+                <p class="mb-4 text-gray-300 flex-grow">
+                    A full-stack task manager with authentication and user dashboard.
+                </p>
+
+                <a href="https://github.com/yadnik1017/task-manager-app"
+                    class="font-semibold text-purple-400 hover:text-purple-300 transition">
+                    View on GitHub →
+                </a>
+            </div>
+        </div>
+
+        <!-- Project Card 2 -->
+        <div class="project-card rounded-2xl overflow-hidden transform hover:-translate-y-3 
+        transition-all duration-300 bg-[#11111a]/70 backdrop-blur-xl border border-green-400/20 
+        hover:border-green-400/60 hover:shadow-[0_0_25px_5px_rgba(16,185,129,0.4)]">
+            
+            <img src="https://placehold.co/600x400/10B981/FFFFFF?text=Project+2" 
+            class="w-full h-48 object-cover anime-img" />
+
+            <div class="p-6 text-white flex flex-col">
+                <h3 class="text-xl font-semibold mb-2 text-green-300">Netflix Clone</h3>
+                <p class="mb-4 text-gray-300 flex-grow">
+                    Netflix home page clone built using pure HTML & CSS.
+                </p>
+
+                <a href="https://github.com/yadnik1017/netflix-clone"
+                    class="font-semibold text-green-400 hover:text-green-300 transition">
+                    View on GitHub →
+                </a>
+            </div>
+        </div>
+
+    </div>
+</section>
+
+<style>
+/* Anime Background Glow */
+.anime-bg {
+    background: radial-gradient(circle at top, #1a1a29 0%, #050508 100%);
+}
+
+/* Image Hover Anime Effect */
+.anime-img {
+    transition: all 0.35s ease;
+}
+.anime-img:hover {
+    transform: scale(1.05);
+    filter: brightness(1.15) saturate(1.2);
+}
+</style>
+
+        
+        <!-- The Vinyl Collection Section -->
+        <section id="music" class="py-20 md:py-28">
+            <h2 class="text-3xl font-bold text-center">My Soundscape</h2>
+            <div class="music-container max-w-5xl mx-auto">
+                <div class="album" data-cover-url="https://dn710105.ca.archive.org/0/items/mbid-be3eabb0-0b23-40fa-a185-c127a4334e5b/mbid-be3eabb0-0b23-40fa-a185-c127a4334e5b-41442580612.jpg"><div class="cover"><img src="https://dn710105.ca.archive.org/0/items/mbid-be3eabb0-0b23-40fa-a185-c127a4334e5b/mbid-be3eabb0-0b23-40fa-a185-c127a4334e5b-41442580612.jpg" alt="Album Cover"></div><div class="vinyl"><div class="vinyl-cover"></div></div></div>
+                <div class="album" data-cover-url="https://ia801500.us.archive.org/0/items/mbid-82784744-65ed-4f32-b004-ba45cd726509/mbid-82784744-65ed-4f32-b004-ba45cd726509-22387554802.jpg"><div class="cover"><img src="https://ia801500.us.archive.org/0/items/mbid-82784744-65ed-4f32-b004-ba45cd726509/mbid-82784744-65ed-4f32-b004-ba45cd726509-22387554802.jpg" alt="Album Cover"></div><div class="vinyl"><div class="vinyl-cover"></div></div></div>
+                <div class="album" data-cover-url="https://dn710004.ca.archive.org/0/items/mbid-252a10c6-701d-4192-b52c-a21d2d08d1dd/mbid-252a10c6-701d-4192-b52c-a21d2d08d1dd-37743132079.jpg"><div class="cover"><img src="https://dn710004.ca.archive.org/0/items/mbid-252a10c6-701d-4192-b52c-a21d2d08d1dd/mbid-252a10c6-701d-4192-b52c-a21d2d08d1dd-37743132079.jpg" alt="Album Cover"></div><div class="vinyl"><div class="vinyl-cover"></div></div></div>
+            </div>
+        </section>
+
+    </main>
+    
+    <!-- Contact & Footer -->
+    <footer id="contact">
+        <div class="container mx-auto px-6 py-12 text-center">
+            <h2 class="text-3xl font-bold">Let's Connect!</h2>
+            <p class="mt-4 max-w-xl mx-auto">
+                I'm always open to discussing new projects, creative ideas, or opportunities to be part of an amazing team. Feel free to reach out to me.
+            </p>
+            <p class="mt-6 font-semibold text-lg email">
+                yadnik1017@gmail.com
+            </p>
+            <div class="mt-8 flex justify-center space-x-6">
+                <a href="https://github.com/yadnik1017" target="_blank" rel="noopener noreferrer" class="social-link transition duration-300"><span class="sr-only">GitHub</span><svg class="w-8 h-8" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M12 2C6.477 2 2 6.477 2 12c0 4.418 2.865 8.168 6.839 9.492.5.092.682-.217.682-.482 0-.237-.009-.868-.014-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.531 1.032 1.531 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.031-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.203 2.398.1 2.651.64.7 1.03 1.595 1.03 2.688 0 3.848-2.338 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.001 10.001 0 0022 12c0-5.523-4.477-10-10-10z" clip-rule="evenodd" /></svg></a>
+                <a href="https://www.linkedin.com/in/yadnik-thalkar-1591b432b?" target="_blank" rel="noopener noreferrer" class="social-link transition duration-300"><span class="sr-only">LinkedIn</span><svg class="w-8 h-8" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.762 0 5-2.239 5-5v-14c0-2.761-2.238-5-5-5zm-11 19h-3v-11h3v11zm-1.5-12.268c-.966 0-1.75-.79-1.75-1.764s.784-1.764 1.75-1.764 1.75.79 1.75 1.764-.783 1.764-1.75 1.764zm13.5 12.268h-3v-5.604c0-3.368-4-3.113-4 0v5.604h-3v-11h3v1.765c1.396-2.586 7-2.777 7 2.476v6.759z"/></svg></a>
+            </div>
+            <div class="mt-12 border-t footer-divider pt-6">
+                <p class="opacity-70 text-sm">&copy; <span id="year"></span> Yadnik Thalkar. All Rights Reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        document.getElementById('year').textContent = new Date().getFullYear();
+        
+        const menuBtn = document.getElementById('menu-btn');
+        const mobileMenu = document.getElementById('mobile-menu');
+        menuBtn.addEventListener('click', () => { mobileMenu.classList.toggle('hidden'); });
+
+        // --- Dark Mode Toggle ---
+        const themeToggleBtns = [document.getElementById('theme-toggle-btn'), document.getElementById('theme-toggle-btn-mobile')];
+        const htmlEl = document.documentElement;
+
+        const applyTheme = (theme) => {
+            if (theme === 'dark') {
+                htmlEl.classList.add('dark');
+            } else {
+                htmlEl.classList.remove('dark');
+            }
+        };
+
+        const toggleTheme = () => {
+            const newTheme = htmlEl.classList.contains('dark') ? 'light' : 'dark';
+            localStorage.setItem('theme', newTheme);
+            applyTheme(newTheme);
+        };
+
+        themeToggleBtns.forEach(btn => btn.addEventListener('click', toggleTheme));
+
+        // Apply theme on initial load
+        const storedTheme = localStorage.getItem('theme');
+        const preferredTheme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        applyTheme(storedTheme || preferredTheme);
+
+
+        // --- Three.js 3D Banner Animation ---
+        const container = document.getElementById('three-banner');
+        let scene, camera, renderer, grid;
+        const lightThemeColor = 0x111827;
+        const darkThemeColor = 0x000000;
+
+        function initThree() {
+            scene = new THREE.Scene();
+            scene.background = new THREE.Color(htmlEl.classList.contains('dark') ? darkThemeColor : lightThemeColor);
+            const fov = 75;
+            const parent = container.parentElement;
+            const aspect = parent.clientWidth / parent.clientHeight;
+            camera = new THREE.PerspectiveCamera(fov, aspect, 0.1, 1000);
+            camera.position.z = 20; camera.position.y = 5;
+            renderer = new THREE.WebGLRenderer({ canvas: container, antialias: true });
+            renderer.setSize(parent.clientWidth, parent.clientHeight);
+            const geometry = new THREE.BoxGeometry(30, 10, 30, 20, 20, 20);
+            const material = new THREE.MeshBasicMaterial({ color: 0x6366f1, wireframe: true });
+            grid = new THREE.Mesh(geometry, material);
+            scene.add(grid);
+            const ambientLight = new THREE.AmbientLight(0xffffff, 0.5); 
+            scene.add(ambientLight);
+        }
+
+        function animateThree() {
+            requestAnimationFrame(animateThree);
+            grid.rotation.x += 0.0005; grid.rotation.y += 0.001; grid.rotation.z += 0.0002;
+            renderer.render(scene, camera);
+        }
+
+        function onWindowResize() {
+            if (!container || !camera || !renderer) return;
+            const parent = container.parentElement;
+            camera.aspect = parent.clientWidth / parent.clientHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(parent.clientWidth, parent.clientHeight);
+        }
+
+        if (container) {
+            initThree();
+            animateThree();
+            window.addEventListener('resize', onWindowResize);
+
+            // Update scene background on theme change
+            const observer = new MutationObserver((mutations) => {
+                mutations.forEach((mutation) => {
+                    if (mutation.attributeName === "class" && scene) {
+                        const isDark = htmlEl.classList.contains('dark');
+                        scene.background.set(isDark ? darkThemeColor : lightThemeColor);
+                    }
+                });
+            });
+            observer.observe(htmlEl, { attributes: true });
+        }
+        
+        // --- Interactive Terminal ---
+        const terminalContent = document.getElementById('terminal-content');
+        if (terminalContent) {
+            const lines = [
+                { text: 'Yadnik.getBio()', isCommand: true },
+                { text: 'Loading bio...', isCommand: false },
+                { text: 'Hi, I’m Yadnik Thalkar — a techie who loves turning ideas into working projects. From training AI models and digging into data to building smooth web apps, I enjoy mixing logic with creativity to make things actually useful.', isCensored: false, isCommand: false },
+                { text: 'Yadnik.getInterests()', isCommand: true },
+                { text: '["WEB Devlopment", "MERN", "AI", "Anime", "HIP-HOP" , "Yapper"]', isCensored: false, isCommand: false },
+                { text: 'Yadnik.getStatus()', isCommand: true },
+                { text: 'Status: Always curious, always learning, and always looking for the next challenge to level up.', isCensored: false, isCommand: false }
+            ];
+            let lineIndex = 0; let charIndex = 0; let currentLine = '';
+            function type() {
+                if (lineIndex < lines.length) {
+                    const line = lines[lineIndex];
+                    if (charIndex < line.text.length) {
+                        currentLine += line.text.charAt(charIndex);
+                        let html = '';
+                        for (let i = 0; i < lineIndex; i++) {
+                            const prevLine = lines[i];
+                            html += prevLine.isCommand ? `<p><span class="prompt-user">visitor@yadnik.dev:~$</span> <span class="prompt-command">${prevLine.text}</span></p>` : `<p><span class->${prevLine.text}</span></p>`;
+                        }
+                        html += line.isCommand ? `<p><span class="prompt-user">visitor@yadnik.dev:~$</span> <span class="prompt-command">${currentLine}</span><span classs="terminal-cursor">&nbsp;</span></p>` : `<p><span class="prompt-user">${currentLine}</span><span class="terminal-cursor">&nbsp;</span></p>`;
+                        terminalContent.innerHTML = html;
+                        charIndex++;
+                        setTimeout(type, 30);
+                    } else {
+                        lineIndex++; charIndex = 0; currentLine = '';
+                        setTimeout(type, 1000);
+                    }
+                } else {
+                    terminalContent.innerHTML = terminalContent.innerHTML.replace('<span class="terminal-cursor">&nbsp;</span>', '');
+                    terminalContent.innerHTML += `<p><span class="prompt-user">visitor@yadnik.dev:~$</span> <span class="terminal-cursor">&nbsp;</span></p>`;
+                }
+            }
+            type();
+        }
+
+        // --- Vinyl Album Script ---
+        const albums = document.querySelectorAll('.album');
+        albums.forEach(album => {
+            const coverUrl = album.getAttribute('data-cover-url');
+            const vinylCover = album.querySelector('.vinyl-cover');
+            if (coverUrl && vinylCover) {
+                vinylCover.style.backgroundImage = `url('${coverUrl}')`;
+            }
+        });
+    </script>
+
+</body>
+</html>
